@@ -1,6 +1,6 @@
 # sprite-to-codex-pet
 
-An agent skill that turns a sprite sheet from anywhere — a console game rip, a MUGEN pack, your own pixel art — into a compliant Codex v2 desktop pet. It is the skill the [four pets in this repository](../../README.md) were built with.
+An agent skill that turns a sprite sheet from anywhere — a console game rip, a MUGEN pack, your own pixel art — into a compliant Codex v2 desktop pet. It is the skill the [five pets in this repository](../../README.md) were built with.
 
 The skill's own instructions are written in Chinese; the frontmatter description is English so agents can match on it.
 
@@ -34,7 +34,7 @@ Then give the agent a sprite sheet and ask for a Codex pet. Any agent that suppo
 | Path | What it is |
 |---|---|
 | `SKILL.md` | The skill itself: the spec, the eight-step workflow, the anchoring rules, the quality gate |
-| `references/codex_v2_pet_spec.md` | The v2 atlas geometry and the frame-count matrix for all eleven rows |
+| `references/codex_v2_pet_spec.md` | The v2 atlas geometry, the frame-count matrix for all eleven rows, and the V1 web-export rule |
 | `references/common_pitfalls_and_fixes.md` | Sixteen documented failure modes with the fix for each — jitter, shearing, clipping, loop cadence, chroma residue, severed necks, blown-out glow |
 | `scripts/pet_doctor.py` | The main quality gate: geometry, transparent-pixel residue, unused columns, edge truncation, centreline jitter, loop cadence, anatomical tears |
 | `scripts/chroma_cleaner.py` | Background removal that protects the character's internal palette and zeroes the RGB under transparent pixels |
@@ -52,7 +52,7 @@ python3 scripts/pet_doctor.py path/to/spritesheet.webp
 
 `pet_doctor.py` measures head drift in the running rows by looking for skin-coloured pixels (`r - g >= 25`), which is what tells skin from gold trim. On characters whose armour is gold or white that mask is unstable: when a pose hides most of the face, the detected centroid moves even though the head did not, and a frame with 27 detected skin pixels against 63 in its neighbours can be reported as a 14 px drift.
 
-Measured across the four pets in this repository, the same running rows come out at 1 px, 8 px and 13 px when the drift is measured instead as the bounding-box centre of the character's helmet band, while the skin-based number disagrees with those on two of the four pets in both directions — it passes a row that drifts 13 px and fails one that drifts 8 px. Treat its head-drift verdict as a hint to go and look at the frames, not as a verdict, and prefer a silhouette landmark over a colour mask when the character's palette is close to skin tones.
+Measured across the pets in this repository, the same running rows come out at 1 px, 8 px and 13 px when the drift is measured instead as the bounding-box centre of the character's helmet band, while the skin-based number disagrees with those on two of the five pets in both directions — it passes a row that drifts 13 px and fails one that drifts 8 px. Treat its head-drift verdict as a hint to go and look at the frames, not as a verdict, and prefer a silhouette landmark over a colour mask when the character's palette is close to skin tones.
 
 ## Rights
 

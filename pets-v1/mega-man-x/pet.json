@@ -1,0 +1,7 @@
+{
+  "id": "mega-man-x-v1",
+  "displayName": "Mega Man X (V1)",
+  "description": "Mega Man X - classic blue armored robot hero with buster arm cannon, compact 16-bit SNES pixel art style. V1 compatibility build with the nine standard animations and no look-direction poses.",
+  "spriteVersionNumber": 1,
+  "spritesheetPath": "spritesheet.webp"
+}

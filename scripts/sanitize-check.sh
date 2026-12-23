@@ -25,6 +25,8 @@ for pattern in "${patterns[@]}"; do
   hits="$(grep -rnaE \
             --exclude-dir=.git \
             --exclude-dir=.github \
+            --exclude-dir=__pycache__ \
+            --exclude='*.pyc' \
             --exclude='sanitize-check.sh' \
             -e "$pattern" . || true)"
   if [ -n "$hits" ]; then

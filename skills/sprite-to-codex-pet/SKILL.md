@@ -40,7 +40,7 @@ description: >-
   }
   ```
 - **行帧数限制表 (必须严格执行，超出或非透明填充将校验失败)**：
-  - **Row 0 (`idle`)**：6 帧待机（Col 0~5）+ 第 6 列中立槽（扩展图集必需，空则该列报 `empty or too sparse`；第 7 列必须完全透明）
+  - **Row 0 (`idle`)**：6 帧待机（Col 0~5）+ 第 6 列中立/待机参考帧（新 V2 规范要求填入；桌面端 bundled validator 对空槽报 `idle row 0 column 6 is empty or too sparse`；最新的 `work-pets 0.1.10` 对已有图集允许留空；第 7 列必须完全透明）
   - **Row 1 (`running-right`)**：8 帧无缝循环奔跑（全满）
   - **Row 2 (`running-left`)**：8 帧向左奔跑（由 Row 1 水平镜像）
   - **Row 3 (`waving`)**：**严格 4 帧**（第 4~7 列必须 100% 透明）
@@ -51,6 +51,17 @@ description: >-
   - **Row 8 (`review` 检查状态)**：**严格 6 帧**（第 6~7 列必须透明，平射开火/子弹飞出屏幕）
   - **Row 9 (`look-000-to-157.5`)**：8 帧顺时针上方到右下方注视（0° 至 157.5°）
   - **Row 10 (`look-180-to-337.5`)**：8 帧顺时针正下方到左上方注视（180° 至 337.5°）
+
+### V1 网页版兼容导出（ChatGPT 网页版 Upload pet）
+
+ChatGPT 网页版（包括从 Windows/macOS ChatGPT 客户端进入的网页式 `Settings > Personalization > Pet > Select pet > Upload pet`）目前仍要求透明 PNG/WebP **恰好 `1536 × 1872`**（V1：8×9，57 帧，无注视行），不接受 `1536 × 2288` 的 V2 图集。需要同时提供网页版时，从最终 V2 图集确定性导出 `spritesheet-v1.webp`：
+
+1. 保留第 0~8 行（`1536 × 1872`）；
+2. **清空第 0 行第 6 列**为 `(0, 0, 0, 0)`（V1 的该格是未使用单元格，必须完全透明；直接裁顶部九行会报 `idle row 0 unused column 6 is not transparent`）；
+3. 丢弃第 9~10 行（注视方向只存在于 V2）；
+4. 验证透明像素零 RGB 残留，并保存无损 WebP/PNG。
+
+仓库内的 `tools/make_v1_sheets.py` 可完成上述导出与 `--check` 校验。
 
 ---
 
@@ -158,6 +169,11 @@ final_atlas = Image.fromarray(arr)
 # 保存标准 WebP 与 PNG
 final_atlas.save("spritesheet.webp", "WEBP", lossless=True)
 final_atlas.save("spritesheet.png")
+
+# V1 网页版兼容导出（截图/裁切后务必清空 row 0 col 6）
+v1 = final_atlas.crop((0, 0, 1536, 1872)).copy()
+v1.paste((0, 0, 0, 0), (6 * 192, 0, 7 * 192, 208))
+v1.save("spritesheet-v1.webp", "WEBP", lossless=True)
 ```
 
 ---
